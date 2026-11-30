@@ -21,3 +21,11 @@ export type AnswerResult = {
 export type JudgeResult =
   | { ok: true; label: 'grounded' | 'partial' | 'hallucinated' }
   | { ok: false; error: string };
+
+export type GoldenItem = {
+  id: string;
+  type: 'answerable' | 'should_refuse';
+  question: string;
+  expectedCitation?: string;
+  referenceAnswer?: string;
+};
