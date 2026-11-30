@@ -6,7 +6,9 @@ when nothing in the corpus supports an answer. Ships with a repeatable
 eval harness that produces three independent before/after numbers rather
 than one blended score.
 
-**Live URL:** pending (deployment to Vercel production is in progress).
+**Live URL:** https://nextjs-docs-rag.vercel.app (homepage and input
+validation confirmed live; real question-answering is blocked on the
+Gemini quota until ingestion runs, see Results below).
 
 ## How it's grounded
 
