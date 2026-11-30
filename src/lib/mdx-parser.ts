@@ -31,7 +31,12 @@ export function parseMdxIntoChunks(filePath: string, rawMdx: string): Chunk[] {
   return chunks;
 }
 
-const NEXTJS_DOCS_PATH = 'docs/01-app';
+// Scoped to the "Getting Started" guide rather than the full App Router docs
+// tree: the full tree is ~4400 chunks, well over Gemini's free-tier daily
+// embedding quota (1000 requests/day). This subset (19 files, ~360 chunks)
+// is a complete, coherent guide and leaves headroom under that quota for
+// eval runs in the same day.
+const NEXTJS_DOCS_PATH = 'docs/01-app/01-getting-started';
 
 export async function fetchDocsAtCommit(
   commitSha: string,
