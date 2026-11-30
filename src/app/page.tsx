@@ -1,69 +1,75 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useState } from 'react';
+
+type AnswerResult = {
+  answer: string;
+  citations: string[];
+  insufficientContext: boolean;
+};
 
 export default function Home() {
+  const [question, setQuestion] = useState('');
+  const [result, setResult] = useState<AnswerResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setResult(null);
+
+    const res = await fetch('/api/ask', {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    });
+
+    if (!res.ok) {
+      const body = await res.json();
+      setError(body.error ?? 'Something went wrong.');
+      setLoading(false);
+      return;
+    }
+
+    setResult(await res.json());
+    setLoading(false);
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main style={{ maxWidth: 640, margin: '2rem auto', padding: '0 1rem' }}>
+      <h1>Next.js Docs Q&amp;A</h1>
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Ask a question about the Next.js App Router docs"
+          style={{ width: '100%', padding: '0.5rem' }}
         />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <button type="submit" disabled={loading} style={{ marginTop: '0.5rem' }}>
+          {loading ? 'Asking...' : 'Ask'}
+        </button>
+      </form>
+
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+
+      {result && (
+        <div style={{ marginTop: '1.5rem' }}>
+          {result.insufficientContext ? (
+            <p>Not enough information in the docs to answer that.</p>
+          ) : (
+            <>
+              <p>{result.answer}</p>
+              <ul>
+                {result.citations.map((citation) => (
+                  <li key={citation}>{citation}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
